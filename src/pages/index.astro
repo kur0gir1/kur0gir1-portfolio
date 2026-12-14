@@ -1,0 +1,172 @@
+---
+import Layout from "../Layout.astro";
+import Expertise from "../Expertise";
+import { projects, skills, archive, number } from "../projects";
+const rows = skills.map(([title, tools, ids]) => ({
+  title,
+  tools,
+  links: ids.map((id) => {
+    const { slug, name } = projects.find((x) => x.slug === id)!;
+    return { slug, name };
+  }),
+}));
+---
+
+<Layout
+  title="Gilbert Lerion — Full-Stack & Creative Developer"
+  description="Explore Gilbert Lerion’s software and design work, from live event tools and mobile games to local media streaming. Based in Bacolod, Philippines."
+>
+  <section id="top" class="hero">
+    <div class="emblem" aria-hidden="true">
+      <img src="/dither.png" alt="" fetchpriority="high" />
+    </div>
+    <div class="identity">
+      <h1>
+        Gilbert <span>Lerion</span>
+      </h1>
+      <p>Full-Stack &amp; Creative Developer</p>
+    </div>
+    <div class="base">
+      <div class="location">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          width="18"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <ellipse cx="12" cy="12" rx="4.8" ry="10" />
+          <path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0" />
+        </svg>{" "}
+        Bacolod, PH <time></time>
+      </div>
+      <a href="#work" class="scroll">
+        Scroll to explore{" "}
+        <svg
+          viewBox="0 0 18 22"
+          width="15"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M9 0v21M1 13l8 8 8-8" />
+        </svg>
+      </a>
+      <div class="links">
+        <a href="https://github.com/kur0gir1">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/gilbert-lerion-62352833b/">
+          LinkedIn ↗
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="work" class="wrap">
+    <h2>
+      Selected work<sup>({number(projects.length - 1)})</sup>
+    </h2>
+    {projects.map((p, i) => (
+      <article id={p.slug}>
+        <a class="feature" href={"/work/" + p.slug + "/"} data-id={p.slug}>
+          <span class="index">{number(i)}</span>
+          <div class="featureTitle">
+            <h3>{p.name}</h3>
+            <span class="role">{p.role}</span>
+          </div>
+          <div class="cover" transition:name={"cover-" + p.slug}>
+            <img
+              src={"/media/" + p.slug + ".webp"}
+              width="1440"
+              height="900"
+              loading={i === 0 ? "eager" : "lazy"}
+              alt={p.image}
+            />
+            <img
+              class="dither"
+              src={"/media/dither/" + p.slug + ".png"}
+              width="108"
+              height="60"
+              loading={i === 0 ? "eager" : "lazy"}
+              alt=""
+              aria-hidden="true"
+            />
+          </div>
+          <span class="arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </article>
+    ))}
+  </section>
+  <section class="wrap block">
+    <h2>
+      Archive<sup>(03)</sup>
+    </h2>
+    {archive.map(([name, id, url]) => (
+      <a class="archive" href={url}>
+        <span>{name}</span>
+        <img loading="lazy" src={"/media/" + id + ".webp"} alt="" />
+        <span>↗</span>
+      </a>
+    ))}
+  </section>
+  <section class="wrap block" id="about">
+    <h2 class="tag">About Gilbert</h2>
+    <p class="statement">
+      <span>
+        I write code for the things I want to see move. An ink stroke in a game.
+        A film across a network. A room full of people waiting for the next
+        number.
+      </span>
+    </p>
+    <p class="bio">
+      I’m Gilbert Lerion, a developer and interface designer based in Bacolod,
+      Philippines. I work across the stack, from how a system handles data to
+      how a single interaction feels. I study Information Technology at La
+      Consolacion College Bacolod.
+    </p>
+  </section>
+  <section class="wrap block split">
+    <h2>Expertise</h2>
+    <div>
+      <Expertise client:load rows={rows} />
+    </div>
+  </section>
+  <section class="wrap block split">
+    <h2>Recognition</h2>
+    <div>
+      {[
+        ["Present", "SBIT Council", "Vice Governor"],
+        ["2025–26", "Base Build · Bacolod Hackathon", "Best in UI/UX"],
+        ["2025–26", "Hack4Gov 4", "5th place overall"],
+        ["2025–26", "SIPD", "President"],
+        ["2024–25", "IT Month · Web Development Challenge", "Champion"],
+        ["2024–25", "Hack4Gov 3", "5th overall · 4th individual score"],
+        ["2023–26", "BS Information Technology", "Dean’s List"],
+      ].map(([year, title, detail]) => (
+        <div class="honor">
+          <span>{year}</span>
+          <div>
+            {title}
+            <small>{detail}</small>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="block contact" id="contact">
+    <div class="wrap">
+      <h2 class="tag">Contact</h2>
+      <a class="talk" href="mailto:kur0gir1.dev@gmail.com">
+        Let’s talk ↗
+      </a>
+      <div class="mail">
+        <a href="mailto:kur0gir1.dev@gmail.com">kur0gir1.dev@gmail.com</a>
+        <button type="button" id="copy" aria-live="polite" hidden>
+          Copy email
+        </button>
+      </div>
+    </div>
+  </section>
+</Layout>

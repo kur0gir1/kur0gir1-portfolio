@@ -1,0 +1,91 @@
+---
+import Layout from "../../Layout.astro";
+import { projects, number } from "../../projects";
+export function getStaticPaths() {
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { p, i },
+  }));
+}
+const { p, i } = Astro.props;
+const captions: Record<string, string> = {
+  bata: "Bata alumni bingo board",
+  mobile: "Assetory mobile sign-in",
+  chapters: "Six combat scenes rendered by the ÁSPILOS game engine",
+  library: "Monolith desktop interface with a sample library",
+};
+const next = projects[(i + 1) % projects.length];
+---
+
+<Layout
+  title={p.name + " — Gilbert Lerion"}
+  description={p.intro}
+  slug={p.slug}
+>
+  <article id="top" class="case">
+    <div class="wrap caseTop">
+      <a class="back" href={"/#" + p.slug}>
+        ← Back to work
+      </a>
+      <span>{number(i)} / 08</span>
+    </div>
+    <figure transition:name={"cover-" + p.slug}>
+      <img
+        src={"/media/" + p.slug + ".webp"}
+        alt={p.image}
+        width="1440"
+        height="900"
+        fetchpriority="high"
+      />
+    </figure>
+    <div class="wrap">
+      <h1>{p.name}</h1>
+      <div class="meta">
+        <span>{p.role}</span>
+        <span>{p.stack.join(" / ")}</span>
+      </div>
+      <p class="intro">{p.intro}</p>
+      {p.sections.map(([heading, text], n) => (
+        <>
+          <section class="story">
+            <h2>{heading}</h2>
+            <p>{text}</p>
+          </section>
+          {n === 0 && p.slug === "zeroday" && (
+            <div class="extra">
+              <video
+                controls
+                muted
+                preload="none"
+                playsinline
+                poster="/media/zeroday.webp"
+                aria-label="ZeroDay glitch effect preview"
+                src="/media/glitch.mp4"
+              ></video>
+              <p>Glitch effect from ZeroDay. Contains flashing images.</p>
+            </div>
+          )}
+          {p.extra && n === 0 && (
+            <div class="extra">
+              <img
+                src={"/media/" + p.extra + ".webp"}
+                loading="lazy"
+                alt={captions[p.extra]}
+              />
+              <p>{captions[p.extra]}</p>
+            </div>
+          )}
+        </>
+      ))}
+      <div class="dest links">
+        {p.links.map(([label, url]) => (
+          <a href={url}>{label} ↗</a>
+        ))}
+      </div>
+      <a class="next" href={"/work/" + next.slug + "/"}>
+        <span>Next project</span>
+        <strong>{next.name} ↗</strong>
+      </a>
+    </div>
+  </article>
+</Layout>

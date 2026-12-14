@@ -1,0 +1,77 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "./style.css";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/geist-mono";
+const { title, description, slug } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(
+  slug ? "/media/" + slug + ".webp" : "/social.jpg",
+  Astro.site,
+);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} · kur0gir1</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/k0.svg" />
+    <meta name="theme-color" content="#090909" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={slug ? "article" : "website"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class:list={{ detail: slug }}>
+    <a href="#main" class="skip">
+      Skip to content
+    </a>
+    <header>
+      <a href="/#top" class="brand" aria-label="kur0gir1 home">
+        <img src="/k0.svg" alt="" width="36" height="36" />
+        kur0gir1
+      </a>
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <a
+        class="cv"
+        href="/Gilbert-Lerion-Resume.pdf"
+        download
+        data-astro-reload
+      >
+        Résumé <span>↗</span>
+      </a>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="wrap">
+      <div>© {new Date().getFullYear()} Gilbert Lerion</div>
+      <div class="links">
+        <a href="https://github.com/kur0gir1">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/gilbert-lerion-62352833b/">
+          LinkedIn ↗
+        </a>
+        <a href="/Gilbert-Lerion-Resume.pdf" download data-astro-reload>
+          Résumé ↓
+        </a>
+      </div>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+    <div id="pointer" aria-hidden="true"><div id="ring"></div></div>
+    <script>
+      import "./motion";
+    </script>
+  </body>
+</html>

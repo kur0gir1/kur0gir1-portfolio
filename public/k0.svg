@@ -1,0 +1,1 @@
+<svg viewBox="-100 -100 200 200" fill="#eee" xmlns="http://www.w3.org/2000/svg"><defs><path id="wing" d="M0-99C4-60 32-51 20-24Q60-48 96-89Q87-60 47-23L76-37Q70-21 37-7L83 22 46 10Q74 38 76 81Q59 41 13 15L20 54 0 98 6 41Q28 15 9-6L43-40 12-19Q19-44 0-57Z"/></defs><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/></svg>
