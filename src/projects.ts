@@ -120,7 +120,7 @@ export const projects: Project[] = [
   {
     slug: "enia",
     name: "Enia",
-    role: "Co-developer with Angelo Dato",
+    role: "Co-developer",
     stack: ["Flutter", "Firebase", "Firestore"],
     intro:
       "Event attendance for La Consolacion College Bacolod, designed for the moments when a venue loses its connection.",
@@ -128,7 +128,7 @@ export const projects: Project[] = [
     sections: [
       [
         "Working together",
-        "Co-developed by Gilbert Lerion and Angelo Dato. Our app lets organizers define a venue and time window. Students join with a QR code or an invitation.",
+        "Co-developed by Gilbert Lerion. Our app lets organizers define a venue and time window. Students join with a QR code or an invitation.",
       ],
       [
         "At the venue",
