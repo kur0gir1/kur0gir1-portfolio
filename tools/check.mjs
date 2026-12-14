@@ -141,8 +141,25 @@ try {
   await heading.click();
   await p.waitForTimeout(480);
   assert.equal(await height(), closed);
+  await p.locator('footer a[href="#top"]').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(200);
+  assert.ok((await p.evaluate(() => scrollY)) > 1000);
+  await p.locator('footer a[href="#top"]').click();
+  await p.waitForTimeout(1500);
+  assert.ok(
+    (await p.evaluate(() => scrollY)) < 5,
+    "Back to top did not reach top",
+  );
   await p.goto(base + "/work/cryptolance/");
   await p.reload();
+  await p.locator('footer a[href="#top"]').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(200);
+  await p.locator('footer a[href="#top"]').click();
+  await p.waitForTimeout(1500);
+  assert.ok(
+    (await p.evaluate(() => scrollY)) < 5,
+    "Case-study back to top did not reach top",
+  );
   assert.match(
     await p.locator(".dest a").getAttribute("href"),
     /node-id=193-11529/,

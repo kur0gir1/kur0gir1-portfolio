@@ -118,12 +118,50 @@ document.addEventListener("astro:page-load", () => {
     const lenis = new Lenis({
       autoRaf: true,
       lerp: 0.115,
-      anchors: { offset: -80 },
       smoothWheel: true,
     });
     lenis.on("scroll", ScrollTrigger.update);
     const local = new AbortController();
     const options = { signal: local.signal };
+    // Intercept same-page hash links before Astro's ClientRouter jumps natively and desyncs Lenis.
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (
+          e.defaultPrevented ||
+          e.button !== 0 ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey
+        )
+          return;
+        const link = (e.target as Element)?.closest<HTMLAnchorElement>(
+          "a[href]",
+        );
+        if (!link || link.target) return;
+        const url = new URL(link.href, location.href);
+        if (
+          url.origin !== location.origin ||
+          url.pathname !== location.pathname ||
+          !url.hash
+        )
+          return;
+        const id = decodeURIComponent(url.hash.slice(1));
+        const target = id === "top" ? 0 : document.getElementById(id);
+        if (target === null) return;
+        e.preventDefault();
+        if (location.hash !== url.hash)
+          history.replaceState(history.state, "", url.hash);
+        lenis.scrollTo(target, {
+          onComplete: () => {
+            if (target instanceof HTMLElement && target.hasAttribute("tabindex"))
+              target.focus({ preventScroll: true });
+          },
+        });
+      },
+      { capture: true, signal: local.signal },
+    );
     const dot = document.querySelector<HTMLElement>("#pointer")!;
     let mouseX = 0,
       mouseY = 0;
