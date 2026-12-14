@@ -64,7 +64,7 @@ Provide a separate accessible, selectable, single-column PDF résumé suitable f
 - [x] Prepare media and the developer résumé. Check extracted PDF text and visually review each page. Confirm public files contain no private records.
 - [x] Verify production build, metadata, sitemap and previews. Inspect at 390, 768 and 1440 px, with no clipped text, inaccessible links or scroll traps.
 - [ ] Measure a production deployment. Target LCP ≤ 2.5 s, CLS ≤ 0.1 and INP ≤ 200 ms at the 75th percentile when real traffic is available. Lazy-load below-fold media and defer 3D.
-- [ ] Confirm public origin, verify destinations and publish to Vercel when authorized.
+- [x] Confirm public origin, verify destinations and publish to Vercel when authorized. (`https://kur0gir1-dev.vercel.app`, backed by `https://github.com/kur0gir1/kur0gir1-portfolio`.)
 
 ## Decision log and outstanding work
 
