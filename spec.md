@@ -44,7 +44,7 @@ Archive only [DesignSpace](https://designspace-orcin.vercel.app), [Talarak Found
 
 ## Visual and motion design
 
-- Black ground, off-white text, silver secondary text, strong negative space. Oversized Space Grotesk headings, Manrope prose, Geist Mono labels and numbers. Use fluid scales, generous gutters and thin dividers. Carry the Bayer dither texture into section headings, resting project thumbnails, case-study titles and Contact. Resolve project thumbnails into full color on hover or keyboard focus, and keep case-study screenshots clear.
+- Black ground, off-white text, silver secondary text, strong negative space. Oversized Space Grotesk headings, Manrope prose, Geist Mono labels and numbers. Use fluid scales, generous gutters and thin dividers. Preserve the colors of project media.
 - Keep the kur0gir1 wordmark, K0 navigation logo and favicon. Use a translucent navigation layer that blurs content beneath it and fades gradually at the bottom. Keep the links crisp.
 - Use ordered dithering for the hero. Exclude the metal sculpture, stars and Y2K graphics. Show a static image immediately and transition to the Three.js shader when available. Dim the pattern behind small text and pause offscreen rendering.
 - Use Lenis for smooth desktop wheel scrolling and GSAP for parallax, the manifesto fill and row entrances. Keep native touch scrolling. Use a global desktop dot and ring on one shared center with no positional delay. Animate the ring into a project label on hover. Keep magnetic buttons subtle. Silent throughout.
@@ -74,8 +74,6 @@ Provide a separate accessible, selectable, single-column PDF résumé suitable f
 
 14 December 2026 — Replaced the large sculpture and subsequent Y2K exploration with a monochrome dither hero. Retained the original logo. Switched Selected Work to a compact timeline and added glass navigation, scroll-linked type, smooth disclosures and a synchronized global cursor.
 
-14 December 2026 — Extended the monochrome Bayer dither treatment into section headings, resting project thumbnails (`public/media/dither/`), case-study titles, next-project links and Contact (dithered display type plus a masked horizon backdrop). Project thumbnails resolve to full color on hover, focus or tap; case-study screenshots remain clear.
-
 ## Development and verification
 
 Use Node 22.22 or a compatible newer version. Run `npm ci` and `npx playwright install chromium` when setting up a new checkout.
@@ -93,7 +91,7 @@ Use Node 22.22 or a compatible newer version. Run `npm ci` and `npx playwright i
 
 - `src/Layout.astro` owns page metadata, the client router, navigation and footer. `src/pages/index.astro` and `src/pages/work/[slug].astro` render content from `src/projects.ts`. Update the register here whenever the project data changes.
 - `src/Expertise.tsx` enhances native disclosures. `src/motion.ts` manages GSAP, pointer interactions, local time in Bacolod, copy feedback and focus restoration. Astro view transitions share a unique cover name between the list and project routes.
-- `src/artwork.ts` runs the dither shader. `public/ink.png` textures display headlines and `public/media/dither/` holds 1-bit Bayer overlays for resting project thumbnails. `src/style.css` controls type, layout and motion overrides. Refresh the static fallback in `public/dither.png` and social preview in `public/social.jpg` after redesigning the hero.
+- `src/artwork.ts` runs the dither shader. `public/ink.png` textures the headline. `src/style.css` controls type, layout and motion overrides. Refresh the static fallback in `public/dither.png` and social preview in `public/social.jpg` after redesigning the hero.
 - `public/media/` includes landing page captures, a Figma preview, the ÁSPILOS chapter render, a Monolith interface capture with sample content, original G! branding and a user-triggered ZeroDay effect clip. G! has no verified public demo. Add gameplay or walkthroughs only from public-safe material.
 
 ### Latest local checks

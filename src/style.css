@@ -251,36 +251,12 @@ h3,
   text-transform: uppercase;
   letter-spacing: -0.038em;
   line-height: 0.88;
+  background: var(--paper) url(/ink.png) top left/16px 100% repeat-x;
+  background-clip: text;
+  color: transparent;
   filter: drop-shadow(0 3px 14px #090909);
+  image-rendering: pixelated;
   word-spacing: 0.05em;
-}
-@supports (background-clip: text) {
-  .identity h1,
-  main > section > h2:not(.tag),
-  .case h1,
-  a.talk,
-  .next strong {
-    background: var(--paper) url(/ink.png) top left / auto 100% repeat-x;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    image-rendering: pixelated;
-  }
-  .identity h1 {
-    background-size: 16px 100%;
-  }
-  a.talk,
-  .next strong {
-    background-size: auto 134%;
-    background-position: 0 100%;
-    transition: background-position 0.45s var(--ease);
-  }
-  a.talk:is(:hover, :focus-visible),
-  .next:is(:hover, :focus-visible) strong {
-    color: transparent;
-    background-position: 0 0%;
-  }
 }
 .identity p {
   font: 500 clamp(16px, 1.65vw, 30px)/1.25 var(--display);
@@ -329,8 +305,6 @@ sup {
   letter-spacing: 0;
   display: inline-block;
   margin: 0.52em 0 0 1em;
-  color: var(--muted);
-  -webkit-text-fill-color: var(--muted);
 }
 #work {
   padding-top: clamp(38px, 6vw, 104px);
@@ -404,11 +378,9 @@ sup {
 .feature .cover {
   grid-column: 2;
   grid-row: 1;
-  position: relative;
   aspect-ratio: 1.8;
-  background: #0d0d0d;
+  background: #181818;
   overflow: hidden;
-  border: 1px solid #222;
 }
 .feature .arrow {
   font: 400 26px var(--display);
@@ -457,20 +429,8 @@ summary {
 .cover img {
   transition: scale 0.7s var(--ease);
 }
-.cover .dither {
-  position: absolute;
-  inset: 0;
-  image-rendering: pixelated;
-  pointer-events: none;
-  transition:
-    opacity 0.42s var(--ease),
-    scale 0.7s var(--ease);
-}
 .feature:is(:hover, :focus-visible) .cover img {
   scale: 1.12;
-}
-.feature:is(:hover, :focus-visible, :active) .cover .dither {
-  opacity: 0;
 }
 .archive,
 summary,
@@ -587,37 +547,6 @@ details .links {
     sans-serif;
   letter-spacing: 0;
 }
-.contact {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding-bottom: 1px;
-}
-.contact::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url(/dither.png) center bottom / cover no-repeat;
-  transform: scaleY(-1);
-  opacity: 0.36;
-  image-rendering: pixelated;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.82) 38%,
-    rgba(0, 0, 0, 0.92) 78%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.82) 38%,
-    rgba(0, 0, 0, 0.92) 78%,
-    transparent 100%
-  );
-}
 .talk {
   font-size: 15vw;
   text-transform: uppercase;
@@ -629,13 +558,9 @@ details .links {
   font-size: clamp(17px, 2.3vw, 46px);
   letter-spacing: -0.05em;
 }
-.mail a {
-  text-shadow: 0 2px 12px #090909;
-}
 #copy {
   padding: 9px;
   border: 1px solid #555;
-  background: rgba(9, 9, 9, 0.72);
 }
 footer {
   border-top: 1px solid var(--line);
@@ -704,10 +629,6 @@ footer {
 .next span {
   display: block;
   margin-bottom: 20px;
-}
-.next strong {
-  display: inline-block;
-  font-weight: inherit;
 }
 #pointer {
   display: none;
@@ -1039,16 +960,7 @@ nav a:hover {
 }
 
 @media (forced-colors: active) {
-  .identity h1,
-  main > section > h2:not(.tag),
-  .case h1,
-  .talk,
-  .next strong {
+  .identity h1 {
     color: CanvasText;
-    -webkit-text-fill-color: CanvasText;
-    background: none;
-  }
-  .contact::before {
-    display: none;
   }
 }

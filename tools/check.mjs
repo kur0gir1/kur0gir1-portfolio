@@ -22,27 +22,6 @@ try {
   assert.equal(await p.locator(".feature").count(), 8);
   assert.equal(await p.locator(".archive").count(), 3);
   assert.equal(await p.locator("canvas").count(), 0);
-  // Verify dithered headings and resting thumbnail overlays before hover/focus.
-  for (const sel of ["#work h2", ".talk"]) {
-    assert.match(
-      await p.locator(sel).evaluate((el) => getComputedStyle(el).backgroundImage),
-      /ink\.png/,
-    );
-  }
-  assert.equal(await p.locator(".feature .cover .dither").count(), 8);
-  assert.ok(
-    await p
-      .locator("#assetory .cover .dither")
-      .evaluate((img) => img.naturalWidth > 0 && getComputedStyle(img).opacity === "1"),
-  );
-  await p.locator("#assetory .feature").focus();
-  assert.equal(
-    await p
-      .locator("#assetory .cover .dither")
-      .evaluate((img) => getComputedStyle(img).opacity),
-    "0",
-  );
-  await p.evaluate(() => document.activeElement?.blur());
   for (const width of [1440, 768, 390, 320]) {
     await p.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await p.evaluate(() => document.fonts.ready);
@@ -68,11 +47,6 @@ try {
     await p.goto(link);
     await p.evaluate(() => document.fonts.ready);
     assert.equal(await p.locator(".story").count(), 3);
-    assert.equal(await p.locator("figure .dither").count(), 0);
-    assert.match(
-      await p.locator(".case h1").evaluate((el) => getComputedStyle(el).backgroundImage),
-      /ink\.png/,
-    );
     assert.ok(
       await p.locator("figure img").evaluate((img) => img.naturalWidth > 0),
     );

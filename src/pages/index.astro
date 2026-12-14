@@ -82,15 +82,6 @@ const rows = skills.map(([title, tools, ids]) => ({
               loading={i === 0 ? "eager" : "lazy"}
               alt={p.image}
             />
-            <img
-              class="dither"
-              src={"/media/dither/" + p.slug + ".png"}
-              width="108"
-              height="60"
-              loading={i === 0 ? "eager" : "lazy"}
-              alt=""
-              aria-hidden="true"
-            />
           </div>
           <span class="arrow" aria-hidden="true">
             ↗
@@ -155,18 +146,16 @@ const rows = skills.map(([title, tools, ids]) => ({
       ))}
     </div>
   </section>
-  <section class="block contact" id="contact">
-    <div class="wrap">
-      <h2 class="tag">Contact</h2>
-      <a class="talk" href="mailto:kur0gir1.dev@gmail.com">
-        Let’s talk ↗
-      </a>
-      <div class="mail">
-        <a href="mailto:kur0gir1.dev@gmail.com">kur0gir1.dev@gmail.com</a>
-        <button type="button" id="copy" aria-live="polite" hidden>
-          Copy email
-        </button>
-      </div>
+  <section class="wrap block" id="contact">
+    <h2 class="tag">Contact</h2>
+    <a class="talk" href="mailto:kur0gir1.dev@gmail.com">
+      Let’s talk ↗
+    </a>
+    <div class="mail">
+      <a href="mailto:kur0gir1.dev@gmail.com">kur0gir1.dev@gmail.com</a>
+      <button type="button" id="copy" aria-live="polite" hidden>
+        Copy email
+      </button>
     </div>
   </section>
 </Layout>
