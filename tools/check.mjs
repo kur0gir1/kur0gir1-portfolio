@@ -19,9 +19,40 @@ try {
     if (r.status() >= 400) errors.push(r.url());
   });
   await p.goto(base);
-  assert.equal(await p.locator(".feature").count(), 8);
-  assert.equal(await p.locator(".archive").count(), 3);
+  assert.equal(await p.locator(".feature").count(), 7);
+  assert.equal(await p.locator(".archive").count(), 5);
+  assert.equal(
+    await p.locator("#mappers").getAttribute("href"),
+    "https://ctrl-map.web.app/",
+  );
+  assert.equal(await p.locator(".feature img[src^='/logos/']").count(), 7);
   assert.equal(await p.locator("canvas").count(), 0);
+  assert.equal(await p.locator("#expertise summary").count(), 7);
+  assert.match(await p.locator("#expertise").innerText(), /MySQL/);
+  assert.equal(await p.locator("#education summary").count(), 11);
+  assert.equal(await p.locator(".projectGrid .stack").count(), 7);
+  assert.equal(await p.locator("#aspilos .stack > span").count(), 3);
+  const patterns = await p
+    .locator(".projectGrid .feature")
+    .evaluateAll((nodes) =>
+      nodes.map((el) => getComputedStyle(el, "::before").backgroundImage),
+    );
+  assert.equal(new Set(patterns).size, 7);
+  assert.ok(!patterns.includes("none"));
+  assert.equal(await p.locator(".projectGrid .featureTitle p").count(), 7);
+  await p.locator("#education summary").last().click();
+  assert.match(
+    await p.locator("#education details[open]").innerText(),
+    /Grade 11/,
+  );
+  await p.locator("#education summary").last().click();
+  await p.locator("#education summary").first().click();
+  assert.match(
+    await p.locator("#education details[open]").innerText(),
+    /Vice Governor/,
+  );
+  await p.locator("#education summary").first().click();
+  await p.evaluate(() => scrollTo(0, 0));
   for (const width of [1440, 768, 390, 320]) {
     await p.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await p.evaluate(() => document.fonts.ready);
@@ -41,7 +72,7 @@ try {
     "kur0gir1.dev@gmail.com",
   );
   const links = await p
-    .locator(".feature")
+    .locator(".feature, #bingo")
     .evaluateAll((nodes) => nodes.map((n) => n.href));
   for (const link of links) {
     await p.goto(link);
@@ -81,21 +112,36 @@ try {
       [x, y],
     );
     assert.ok(
-      offsets.every((d) => d < 0.1),
+      offsets[0] < 0.1 && offsets[1] <= 14.1,
       "Cursor drift: " + offsets.join(", "),
     );
   }
   await checkPointer(1200, 710);
   await checkPointer(35, 110);
   await checkPointer(670, 488);
+  await p.waitForTimeout(350);
+  assert.ok(
+    await p.locator("#ring").evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return (
+        Math.hypot(r.x + r.width / 2 - 670, r.y + r.height / 2 - 488) < 0.1
+      );
+    }),
+  );
   await p.locator(".scroll").click();
   await p.waitForTimeout(1200);
   assert.ok((await p.locator("#work").boundingBox()).height < 1300);
   const pos = await p.evaluate(() => scrollY);
-  const rowBox = await p.locator("#assetory .feature").boundingBox();
-  await checkPointer(450, Math.round(rowBox.y + rowBox.height / 2));
+  const cardBox = await p.locator("#assetory .feature").boundingBox();
+  await checkPointer(
+    Math.round(cardBox.x) + 40,
+    Math.round(cardBox.y + cardBox.height / 2),
+  );
   await p.waitForTimeout(100);
-  await checkPointer(700, Math.round(rowBox.y + rowBox.height / 2));
+  await checkPointer(
+    Math.round(cardBox.x) + 100,
+    Math.round(cardBox.y + cardBox.height / 2),
+  );
   await p.locator("#assetory .feature").click();
   await p.locator(".case").waitFor();
   await p.waitForTimeout(900);
@@ -128,9 +174,34 @@ try {
   await readAt(0.5);
   await readAt(0.93);
   await readAt(0.25);
-  const heading = p.locator("summary").first();
+  const more = p.locator("#more summary");
+  await more.click();
+  await p.waitForTimeout(800);
+  await p.locator("#bingo").hover();
+  assert.equal(await p.locator("#bingo img").isVisible(), false);
+  async function checkCount(fraction) {
+    await p.locator("#expertise").evaluate((el, f) => {
+      const rect = el.getBoundingClientRect();
+      const start =
+        rect.top +
+        parseFloat(getComputedStyle(el).paddingTop) -
+        innerHeight * 0.85;
+      const end = rect.bottom - innerHeight * 0.55;
+      scrollBy(0, start + f * (end - start));
+    }, fraction);
+    await p.waitForTimeout(220);
+    const value = Number(await p.locator(".total b").first().textContent());
+    assert.equal(value, Math.min(20, Math.floor(fraction * 20)));
+  }
+  await checkCount(0.52);
+  await checkCount(0.97);
+  await checkCount(1.02);
+  await more.click();
+  await p.waitForTimeout(800);
+  await checkCount(0.52);
+  const heading = p.locator(".split summary").first();
   await heading.scrollIntoViewIfNeeded();
-  const panel = p.locator("details").first();
+  const panel = p.locator(".split details").first();
   const height = async () => (await panel.boundingBox()).height;
   const closed = await height();
   await heading.click();
@@ -142,6 +213,7 @@ try {
   await p.waitForTimeout(480);
   assert.equal(await height(), closed);
   await p.locator('footer a[href="#top"]').scrollIntoViewIfNeeded();
+  await p.locator(".contactWaves.ready canvas").waitFor();
   await p.waitForTimeout(200);
   assert.ok((await p.evaluate(() => scrollY)) > 1000);
   await p.locator('footer a[href="#top"]').click();
@@ -187,7 +259,17 @@ try {
         (i) => i.naturalWidth > 0 && getComputedStyle(i).opacity === "1",
       ),
   );
-  await low.locator("#bingo a").tap();
+  await low.locator("#more summary").tap();
+  assert.ok(
+    await low.locator(".archive").evaluateAll((rows) =>
+      rows.every((row) => {
+        const r = row.getBoundingClientRect();
+        const img = row.querySelector("img").getBoundingClientRect();
+        return Math.abs(r.top + r.height / 2 - img.top - img.height / 2) < 1;
+      }),
+    ),
+  );
+  await low.locator("#bingo").tap();
   await low.locator(".case").waitFor();
   assert.equal(await low.locator(".dest a").count(), 6);
   assert.deepEqual(errors, []);

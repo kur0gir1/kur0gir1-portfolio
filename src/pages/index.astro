@@ -1,15 +1,35 @@
 ---
 import Layout from "../Layout.astro";
-import Expertise from "../Expertise";
-import { projects, skills, archive, number } from "../projects";
-const rows = skills.map(([title, tools, ids]) => ({
+import Accordion from "../Accordion";
+import { projects, featured, skills, archive, number } from "../projects";
+const rows = skills.map(([title, meta, detail, ids]) => ({
   title,
-  tools,
+  meta,
+  detail,
   links: ids.map((id) => {
     const { slug, name } = projects.find((x) => x.slug === id)!;
     return { slug, name };
   }),
 }));
+const seniorHonors = [
+  ["High Honors", "2022–23", "Liceo De La Salle · Grade 12 · STEM"],
+  ["Gold L Award", "2022–23", "Liceo De La Salle · Grade 12"],
+  ["Silver L Award", "2022–23", "Liceo De La Salle · Grade 12"],
+  ["Silver L Award", "2021–22", "Liceo De La Salle · Grade 11"],
+].map(([title, meta, detail]) => ({ title, meta, detail }));
+const honors = [
+  ["SBIT Council", "Present", "Vice Governor"],
+  ["Base Build Bacolod Hackathon", "2025–26", "Best in UI/UX"],
+  ["Hack4Gov 4", "2025–26", "5th place overall"],
+  ["SIPD", "2025–26", "President"],
+  ["IT Month", "2024–25", "Web Development Challenge Champion"],
+  ["Hack4Gov 3", "2024–25", "5th overall and 4th highest individual score"],
+  [
+    "Dean’s List",
+    "2023–26",
+    "Academic honors in BS Information Technology at La Consolacion College Bacolod.",
+  ],
+].map(([title, meta, detail]) => ({ title, meta, detail }));
 ---
 
 <Layout
@@ -55,8 +75,18 @@ const rows = skills.map(([title, tools, ids]) => ({
         </svg>
       </a>
       <div class="links">
-        <a href="https://github.com/kur0gir1">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/gilbert-lerion-62352833b/">
+        <a
+          href="https://github.com/kur0gir1"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+        <a
+          href="https://www.linkedin.com/in/gilbert-lerion-62352833b/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           LinkedIn ↗
         </a>
       </div>
@@ -64,44 +94,64 @@ const rows = skills.map(([title, tools, ids]) => ({
   </section>
   <section id="work" class="wrap">
     <h2>
-      Selected work<sup>({number(projects.length - 1)})</sup>
+      Selected work<sup>({number(featured.length - 1)})</sup>
     </h2>
-    {projects.map((p, i) => (
-      <article id={p.slug}>
-        <a class="feature" href={"/work/" + p.slug + "/"} data-id={p.slug}>
-          <span class="index">{number(i)}</span>
-          <div class="featureTitle">
-            <h3>{p.name}</h3>
-            <span class="role">{p.role}</span>
-          </div>
-          <div class="cover" transition:name={"cover-" + p.slug}>
-            <img
-              src={"/media/" + p.slug + ".webp"}
-              width="1440"
-              height="900"
-              loading={i === 0 ? "eager" : "lazy"}
-              alt={p.image}
-            />
-          </div>
-          <span class="arrow" aria-hidden="true">
-            ↗
-          </span>
-        </a>
-      </article>
-    ))}
+    <div class="projectGrid">
+      {featured.map((p, i) => (
+        <article id={p.slug} style={`--pattern: url(/patterns/${p.slug}.png)`}>
+          <a class="feature" href={"/work/" + p.slug + "/"} data-id={p.slug}>
+            <span class="index" aria-hidden="true">
+              {number(i)}
+            </span>
+            <div class="featureTitle">
+              <h3>{p.name}</h3>
+              <p>{p.summary}</p>
+            </div>
+            <div class="cover" transition:name={"cover-" + p.slug}>
+              <img
+                src={"/logos/" + p.slug + ".webp"}
+                width="192"
+                height="192"
+                loading={i === 0 ? "eager" : "lazy"}
+                alt=""
+              />
+            </div>
+            <span class="stack">
+              {p.stack.map((tool) => (
+                <span>{tool}</span>
+              ))}
+            </span>
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        </article>
+      ))}
+    </div>
   </section>
-  <section class="wrap block">
-    <h2>
-      Archive<sup>(03)</sup>
-    </h2>
+  <details class="wrap more" id="more">
+    <summary>
+      <span>
+        <span class="expand">See more work</span>
+        <span class="collapse">Show less</span>
+        <sup>({number(archive.length - 1)})</sup>
+      </span>
+    </summary>
     {archive.map(([name, id, url]) => (
-      <a class="archive" href={url}>
+      <a
+        id={id}
+        data-id={id}
+        class="archive"
+        href={url}
+        target={url.startsWith("https://") ? "_blank" : undefined}
+        rel={url.startsWith("https://") ? "noopener noreferrer" : undefined}
+      >
         <span>{name}</span>
         <img loading="lazy" src={"/media/" + id + ".webp"} alt="" />
         <span>↗</span>
       </a>
     ))}
-  </section>
+  </details>
   <section class="wrap block" id="about">
     <h2 class="tag">About Gilbert</h2>
     <p class="statement">
@@ -111,42 +161,73 @@ const rows = skills.map(([title, tools, ids]) => ({
         number.
       </span>
     </p>
-    <p class="bio">
-      I’m Gilbert Lerion, a developer and interface designer based in Bacolod,
-      Philippines. I work across the stack, from how a system handles data to
-      how a single interaction feels. I study Information Technology at La
-      Consolacion College Bacolod.
-    </p>
-  </section>
-  <section class="wrap block split">
-    <h2>Expertise</h2>
-    <div>
-      <Expertise client:load rows={rows} />
+    <div class="profile">
+      <img
+        class="portrait"
+        src="/gilbert.png"
+        alt="Gilbert Lerion"
+        width="776"
+        height="960"
+        loading="lazy"
+      />
+      <div>
+        <p class="bio">
+          I’m Gilbert Lerion, a developer and interface designer based in
+          Bacolod, Philippines. I work across the stack, from how a system
+          handles data to how a single interaction feels. I study Information
+          Technology at La Consolacion College Bacolod.
+        </p>
+        <p class="bio">
+          I led architecture, development and UI/UX for{" "}
+          <a href="/work/assetory/">Assetory</a>. I also built and ran{" "}
+          <a href="/work/bingo/">Bingo Collection</a>, earning revenue at live
+          events across two years.
+        </p>
+      </div>
     </div>
   </section>
-  <section class="wrap block split">
-    <h2>Recognition</h2>
+  <section class="wrap block split" id="expertise">
     <div>
-      {[
-        ["Present", "SBIT Council", "Vice Governor"],
-        ["2025–26", "Base Build · Bacolod Hackathon", "Best in UI/UX"],
-        ["2025–26", "Hack4Gov 4", "5th place overall"],
-        ["2025–26", "SIPD", "President"],
-        ["2024–25", "IT Month · Web Development Challenge", "Champion"],
-        ["2024–25", "Hack4Gov 3", "5th overall · 4th individual score"],
-        ["2023–26", "BS Information Technology", "Dean’s List"],
-      ].map(([year, title, detail]) => (
-        <div class="honor">
-          <span>{year}</span>
-          <div>
-            {title}
-            <small>{detail}</small>
-          </div>
-        </div>
-      ))}
+      <h2>Expertise</h2>
+      <div class="total">
+        <strong aria-label="20+">
+          <b aria-hidden="true">20</b>
+          <b aria-hidden="true">+</b>
+        </strong>
+        <span>Projects to date</span>
+      </div>
+    </div>
+    <Accordion client:load rows={rows} />
+  </section>
+  <section class="wrap block" id="education">
+    <h2>Education</h2>
+    <div class="split">
+      <div class="degree">
+        <span class="tag">2023–present</span>
+        <h3>BS in Information Technology</h3>
+        <p>La Consolacion College Bacolod</p>
+      </div>
+      <div>
+        <h3 class="tag">Awards &amp; leadership</h3>
+        <Accordion client:load rows={honors} />
+      </div>
+    </div>
+    <div class="split">
+      <div class="degree">
+        <span class="tag">2021–2023</span>
+        <h3>Senior High School · STEM</h3>
+        <p>Liceo De La Salle</p>
+      </div>
+      <div>
+        <h3 class="tag">Senior high honors</h3>
+        <Accordion client:load rows={seniorHonors} />
+      </div>
     </div>
   </section>
   <section class="wrap block" id="contact">
+    <div class="contactWaves" aria-hidden="true">
+      <img src="/dither.png" alt="" loading="lazy" />
+    </div>
     <h2 class="tag">Contact</h2>
     <a class="talk" href="mailto:kur0gir1.dev@gmail.com">
       Let’s talk ↗

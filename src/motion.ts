@@ -9,6 +9,12 @@ document.addEventListener("astro:before-swap", () => cleanup());
 document.addEventListener("astro:page-load", () => {
   const controller = new AbortController();
   const { signal } = controller;
+  const more = document.querySelector<HTMLDetailsElement>("#more");
+  if (more) {
+    const destination = previous || location.hash.slice(1);
+    if (destination && more.contains(document.getElementById(destination)))
+      more.open = true;
+  }
   const clock = document.querySelector("time");
   const fmt = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Manila",
@@ -38,13 +44,13 @@ document.addEventListener("astro:page-load", () => {
     };
   }
   document
-    .querySelectorAll<HTMLElement>(".feature")
+    .querySelectorAll<HTMLElement>(".feature, .archive[href^='/work/']")
     .forEach((a) =>
       a.addEventListener("click", () => (previous = a.dataset.id!), { signal }),
     );
   if (previous && clock) {
     document
-      .querySelector<HTMLElement>("#" + previous + " .feature")
+      .querySelector<HTMLElement>('[data-id="' + previous + '"]')
       ?.focus({ preventScroll: true });
     previous = "";
   }
@@ -74,9 +80,43 @@ document.addEventListener("astro:page-load", () => {
         import("./artwork")
           .then(({ mount }) => {
             if (dead) return;
-            dispose = mount(emblem);
+            const stopHero = mount(emblem);
+            const contact =
+              document.querySelector<HTMLElement>(".contactWaves");
+            const stopContact = contact && mount(contact);
+            dispose = () => {
+              stopHero?.();
+              stopContact?.();
+            };
           })
           .catch(() => emblem.classList.remove("ready"));
+    }
+    const count = document.querySelector<HTMLElement>(".total b");
+    const finalCount = count?.textContent;
+    const expertise = document.querySelector<HTMLElement>("#expertise");
+    let sizeObserver: ResizeObserver | undefined;
+    let refreshTimer: number | undefined;
+    if (count && finalCount && expertise) {
+      const maximum = Number(finalCount);
+      const renderCount = ({ progress }: ScrollTrigger) => {
+        const value = String(Math.floor(progress * maximum));
+        if (count.textContent !== value) count.textContent = value;
+      };
+      ScrollTrigger.create({
+        trigger: expertise,
+        start: () =>
+          "top+=" + parseFloat(getComputedStyle(expertise).paddingTop) + " 85%",
+        end: "bottom 55%",
+        onUpdate: renderCount,
+        onRefresh: renderCount,
+      });
+      // Both disclosure groups can change the scroll range.
+      sizeObserver = new ResizeObserver(() => {
+        clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 80);
+      });
+      sizeObserver.observe(expertise);
+      if (more) sizeObserver.observe(more);
     }
     const statement = document.querySelector<HTMLElement>(".statement");
     if (statement) {
@@ -96,19 +136,20 @@ document.addEventListener("astro:page-load", () => {
         },
       );
     }
-    gsap.utils
-      .toArray<HTMLElement>("#work article,.archive,.honor,.story")
-      .forEach((el) => {
-        gsap.from(el, {
-          opacity: 0.45,
-          y: 14,
-          duration: 0.66,
-          ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 98%", once: true },
-          clearProps: "opacity,transform",
-        });
+    gsap.utils.toArray<HTMLElement>("#work article,.story").forEach((el) => {
+      gsap.from(el, {
+        opacity: 0.45,
+        y: 14,
+        duration: 0.66,
+        ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 98%", once: true },
+        clearProps: "opacity,transform",
       });
+    });
     return () => {
+      sizeObserver?.disconnect();
+      clearTimeout(refreshTimer);
+      if (count && finalCount) count.textContent = finalCount;
       statement?.classList.remove("reading");
       dead = true;
       dispose?.();
@@ -155,7 +196,10 @@ document.addEventListener("astro:page-load", () => {
           history.replaceState(history.state, "", url.hash);
         lenis.scrollTo(target, {
           onComplete: () => {
-            if (target instanceof HTMLElement && target.hasAttribute("tabindex"))
+            if (
+              target instanceof HTMLElement &&
+              target.hasAttribute("tabindex")
+            )
               target.focus({ preventScroll: true });
           },
         });
@@ -163,27 +207,41 @@ document.addEventListener("astro:page-load", () => {
       { capture: true, signal: local.signal },
     );
     const dot = document.querySelector<HTMLElement>("#pointer")!;
+    const ring = document.querySelector<HTMLElement>("#ring")!;
+    // Keep the animated offset separate from CSS centering as the ring changes size.
+    const offset = { x: 0, y: 0 };
+    const renderRing = () => {
+      ring.style.transform =
+        "translate3d(" + offset.x + "px," + offset.y + "px,0)";
+    };
+    const settle = gsap.to(offset, {
+      x: 0,
+      y: 0,
+      duration: 0.22,
+      ease: "power2.out",
+      paused: true,
+      onUpdate: renderRing,
+    });
     let mouseX = 0,
       mouseY = 0;
     window.addEventListener(
       "pointermove",
       (e) => {
         const target = e.target as Element;
-        const a = target.closest("a,button,summary");
+        const visible = document.body.classList.contains("pointing");
+        const dx = visible ? offset.x + mouseX - e.clientX : 0;
+        const dy = visible ? offset.y + mouseY - e.clientY : 0;
+        const limit = Math.max(1, Math.hypot(dx, dy) / 14);
+        offset.x = dx / limit;
+        offset.y = dy / limit;
+        renderRing();
+        settle.invalidate().restart();
         mouseX = e.clientX;
         mouseY = e.clientY;
-        // The ring is centered inside the dot. Only the parent tracks the mouse.
         dot.style.transform =
           "translate3d(" + mouseX + "px," + mouseY + "px,0)";
         document.body.classList.add("pointing");
         document.body.classList.toggle("preview", !!target.closest(".feature"));
-        if (a?.matches(".archive"))
-          gsap.to(a.querySelector("img"), {
-            x: (e.clientX - innerWidth * 0.5) * 0.24,
-            y: e.clientY - a.getBoundingClientRect().top - 42,
-            overwrite: true,
-            duration: 0.2,
-          });
       },
       options,
     );
@@ -225,6 +283,7 @@ document.addEventListener("astro:page-load", () => {
       );
     });
     return () => {
+      settle.kill();
       lenis.destroy();
       local.abort();
       document.body.classList.remove("pointing", "preview");

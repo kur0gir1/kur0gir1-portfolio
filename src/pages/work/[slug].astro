@@ -1,20 +1,21 @@
 ---
 import Layout from "../../Layout.astro";
-import { projects, number } from "../../projects";
+import { projects, featured, number } from "../../projects";
 export function getStaticPaths() {
-  return projects.map((p, i) => ({
+  return projects.map((p) => ({
     params: { slug: p.slug },
-    props: { p, i },
+    props: { p },
   }));
 }
-const { p, i } = Astro.props;
+const { p } = Astro.props;
 const captions: Record<string, string> = {
   bata: "Bata alumni bingo board",
   mobile: "Assetory mobile sign-in",
   chapters: "Six combat scenes rendered by the ÁSPILOS game engine",
   library: "Monolith desktop interface with a sample library",
 };
-const next = projects[(i + 1) % projects.length];
+const position = featured.findIndex((item) => item.slug === p.slug);
+const next = featured[(position + 1) % featured.length];
 ---
 
 <Layout
@@ -25,9 +26,13 @@ const next = projects[(i + 1) % projects.length];
   <article id="top" class="case">
     <div class="wrap caseTop">
       <a class="back" href={"/#" + p.slug}>
-        ← Back to work
+        ← Back to {position < 0 ? "more work" : "work"}
       </a>
-      <span>{number(i)} / 08</span>
+      <span>
+        {position < 0
+          ? "More work"
+          : number(position) + " / " + number(featured.length - 1)}
+      </span>
     </div>
     <figure transition:name={"cover-" + p.slug}>
       <img
@@ -79,7 +84,9 @@ const next = projects[(i + 1) % projects.length];
       ))}
       <div class="dest links">
         {p.links.map(([label, url]) => (
-          <a href={url}>{label} ↗</a>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {label} ↗
+          </a>
         ))}
       </div>
       <a class="next" href={"/work/" + next.slug + "/"}>

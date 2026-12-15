@@ -1,10 +1,11 @@
 import { useRef } from "react";
 type Row = {
   title: string;
-  tools: string;
-  links: { slug: string; name: string }[];
+  meta: string;
+  detail: string;
+  links?: { slug: string; name: string }[];
 };
-export default function Expertise({ rows }: { rows: Row[] }) {
+export default function Accordion({ rows }: { rows: Row[] }) {
   const group = useRef<HTMLDivElement>(null);
   const opened = useRef<HTMLDetailsElement | null>(null);
   function move(panel: HTMLDetailsElement, expand: boolean) {
@@ -38,8 +39,8 @@ export default function Expertise({ rows }: { rows: Row[] }) {
   }
   return (
     <div ref={group}>
-      {rows.map(({ title, tools, links }) => (
-        <details key={title}>
+      {rows.map(({ title, meta, detail, links }) => (
+        <details key={title + meta}>
           <summary
             onClick={(e) => {
               e.preventDefault();
@@ -54,17 +55,22 @@ export default function Expertise({ rows }: { rows: Row[] }) {
               move(panel, expand);
             }}
           >
-            {title}
+            <span>
+              {title}
+              <small>{meta}</small>
+            </span>
           </summary>
           <div className="skillBody">
-            <p>{tools}</p>
-            <div className="links">
-              {links.map((x) => (
-                <a key={x.slug} href={"/work/" + x.slug + "/"}>
-                  {x.name} ↗
-                </a>
-              ))}
-            </div>
+            <p>{detail}</p>
+            {links && (
+              <div className="links">
+                {links.map((x) => (
+                  <a key={x.slug} href={"/work/" + x.slug + "/"}>
+                    {x.name} ↗
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </details>
       ))}

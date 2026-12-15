@@ -3,6 +3,7 @@ export type Project = {
   name: string;
   role: string;
   stack: string[];
+  summary: string;
   intro: string;
   sections: [string, string][];
   links: [string, string][];
@@ -13,6 +14,7 @@ const github = "https://github.com/kur0gir1/";
 export const projects: Project[] = [
   {
     slug: "assetory",
+    summary: "Track campus equipment from delivery to inventory checks.",
     name: "Assetory",
     role: "Lead Developer · Architecture & UI/UX",
     stack: ["Flutter", "React", "PostgreSQL"],
@@ -42,6 +44,8 @@ export const projects: Project[] = [
   },
   {
     slug: "aspilos",
+    summary:
+      "An ink-drawn RPG where your fighting style changes the brushwork.",
     name: "ÁSPILOS",
     role: "Solo Developer",
     stack: ["Flutter", "Dart", "Procedural drawing"],
@@ -67,6 +71,8 @@ export const projects: Project[] = [
   },
   {
     slug: "monolith",
+    summary:
+      "Stream films from your computer to other screens on your network.",
     name: "Monolith",
     role: "Solo Developer",
     stack: ["Rust", "Tauri", "Axum", "React", "FFmpeg"],
@@ -92,6 +98,7 @@ export const projects: Project[] = [
   },
   {
     slug: "zeroday",
+    summary: "A browser quiz that turns its own interface against you.",
     name: "ZeroDay Protocol",
     role: "Solo Developer",
     stack: ["React", "Framer Motion", "Game design"],
@@ -119,6 +126,7 @@ export const projects: Project[] = [
   },
   {
     slug: "enia",
+    summary: "Record campus event attendance even when the connection drops.",
     name: "Enia",
     role: "Co-developer",
     stack: ["Flutter", "Firebase", "Firestore"],
@@ -143,6 +151,7 @@ export const projects: Project[] = [
   },
   {
     slug: "cryptolance",
+    summary: "A freelance marketplace prototype for Filipino Web3 talent.",
     name: "Cryptolance",
     role: "Solo UI/UX Designer",
     stack: ["Figma", "Prototyping", "Visual design"],
@@ -173,6 +182,7 @@ export const projects: Project[] = [
   },
   {
     slug: "g",
+    summary: "Turn plans with friends into quests with photo proof.",
     name: "G!",
     role: "Solo Developer & UI/UX Designer",
     stack: ["React Native", "Expo", "TypeScript", "Firebase"],
@@ -197,6 +207,7 @@ export const projects: Project[] = [
   },
   {
     slug: "bingo",
+    summary: "Live bingo software for school and community events.",
     name: "Bingo Collection",
     role: "Solo Developer & Event Operator",
     stack: ["Web development", "Live events"],
@@ -228,7 +239,10 @@ export const projects: Project[] = [
     ],
   },
 ];
+export const featured = projects.filter((p) => p.slug !== "bingo");
 export const archive = [
+  ["Bingo Collection", "bingo", "/work/bingo/"],
+  ["Ctrl+Map", "mappers", "https://ctrl-map.web.app/"],
   ["DesignSpace", "designspace", "https://designspace-orcin.vercel.app"],
   ["Talarak Foundation", "talarak", "https://talarak.vercel.app"],
   [
@@ -237,23 +251,48 @@ export const archive = [
     "https://base-password-generator.vercel.app",
   ],
 ];
-export const skills: [string, string, string[]][] = [
+export const skills: [string, string, string, string[]][] = [
   [
-    "Full-stack",
-    "React, TypeScript, PostgreSQL, Firebase",
-    ["assetory", "enia", "g"],
+    "Languages",
+    "JavaScript, TypeScript, Dart, Rust, Python, PHP, SQL",
+    "I use Dart to draw combat scenes in ÁSPILOS and Rust to stream local video in Monolith.",
+    ["aspilos", "monolith"],
   ],
   [
-    "Creative coding",
-    "Procedural drawing, animation, game mechanics",
-    ["aspilos", "zeroday"],
+    "Frameworks & libraries",
+    "React, React Native, Astro, Flutter, Expo, Tauri",
+    "I build mobile interfaces in Flutter and React Native, and desktop apps with Tauri.",
+    ["enia", "g", "monolith"],
   ],
-  ["Mobile", "Flutter, Dart, React Native, Expo", ["enia", "aspilos", "g"]],
-  ["Desktop & streaming", "Rust, Tauri, Axum, FFmpeg", ["monolith"]],
   [
-    "Interface design",
-    "Figma, prototyping, visual identity",
-    ["cryptolance", "assetory", "g"],
+    "Backend",
+    "Node.js, Express, FastAPI, Laravel, Axum",
+    "I built Assetory’s API with Node.js and Express. Monolith serves video over a local network with Axum.",
+    ["assetory", "monolith"],
+  ],
+  [
+    "Databases",
+    "MySQL, PostgreSQL, SQLite, Cloud Firestore",
+    "Assetory uses PostgreSQL for inventory records. Enia uses Firestore for attendance data.",
+    ["assetory", "enia"],
+  ],
+  [
+    "Infrastructure",
+    "NGINX, Docker, Vercel, Firebase, Supabase",
+    "I work with containerized services, reverse proxies and hosted apps, including Assetory on Vercel.",
+    ["assetory", "zeroday"],
+  ],
+  [
+    "Design & motion",
+    "Figma, Three.js, GSAP, Framer Motion",
+    "I designed the Cryptolance prototype in Figma and built the animated backgrounds on this site with Three.js.",
+    ["cryptolance", "zeroday"],
+  ],
+  [
+    "Tools",
+    "Git, GitHub, FFmpeg",
+    "I use Git and GitHub for collaboration and FFmpeg for video processing in Monolith.",
+    ["enia", "monolith"],
   ],
 ];
 export const number = (i: number) => String(i + 1).padStart(2, "0");
