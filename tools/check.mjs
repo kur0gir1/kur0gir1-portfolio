@@ -128,7 +128,15 @@ try {
       );
     }),
   );
+  assert.equal(
+    await p.locator("#top + #about + #work + #more + #expertise").count(),
+    1,
+  );
   await p.locator(".scroll").click();
+  await p.waitForTimeout(1200);
+  assert.equal(new URL(p.url()).hash, "#about");
+  assert.ok(Math.abs((await p.locator("#about").boundingBox()).y) < 120);
+  await p.locator('nav a[href="/#work"]').click();
   await p.waitForTimeout(1200);
   assert.ok((await p.locator("#work").boundingBox()).height < 1300);
   const pos = await p.evaluate(() => scrollY);
@@ -142,7 +150,11 @@ try {
     Math.round(cardBox.x) + 100,
     Math.round(cardBox.y + cardBox.height / 2),
   );
-  await p.locator("#assetory .feature").click();
+  // Click at the tested pointer position without auto-scrolling the card.
+  await p.mouse.click(
+    Math.round(cardBox.x) + 100,
+    Math.round(cardBox.y + cardBox.height / 2),
+  );
   await p.locator(".case").waitFor();
   await p.waitForTimeout(900);
   await p.goBack();
